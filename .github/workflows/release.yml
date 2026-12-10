@@ -28,7 +28,7 @@ jobs:
         run: |
           dnf -y install dnf-plugins-core
           dnf config-manager --set-enabled crb
-          dnf -y install bash git tar gzip make gcc gcc-c++ clang cmake pkgconf-pkg-config \
+          dnf -y install bash git tar gzip xz make gcc gcc-c++ clang cmake pkgconf-pkg-config \
             alsa-lib-devel fontconfig-devel freetype-devel libX11-devel libXcursor-devel \
             libXi-devel libXrandr-devel libxkbcommon-devel libxkbcommon-x11-devel \
             wayland-devel mesa-libEGL-devel mesa-libGL-devel libdrm-devel libudev-devel
