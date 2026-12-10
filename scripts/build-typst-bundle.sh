@@ -30,7 +30,7 @@ cp "$root/docs/showcase.typ" "$stage/docs/"
 cp "$root/docs/slides-touying.typ" "$root/docs/slides-polylux.typ" "$stage/docs/"
 cp "$root/docs/typst-modules.md" "$stage/docs/"
 if [[ -n "${TYPST_LICENSE_DIR:-}" ]]; then
-  cp "$TYPST_LICENSE_DIR"/LICENSE-* "$stage/licenses/"
+  cp "$TYPST_LICENSE_DIR"/LICENSE "$stage/licenses/"
 fi
 
 export XDG_CACHE_HOME="$cache"

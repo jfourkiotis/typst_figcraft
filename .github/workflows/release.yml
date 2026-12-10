@@ -85,11 +85,8 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/typst-licenses"
           curl --proto '=https' --tlsv1.2 -fsSL \
-            https://raw.githubusercontent.com/typst/typst/v0.15.1/LICENSE-MIT \
-            -o "$RUNNER_TEMP/typst-licenses/LICENSE-MIT"
-          curl --proto '=https' --tlsv1.2 -fsSL \
-            https://raw.githubusercontent.com/typst/typst/v0.15.1/LICENSE-APACHE \
-            -o "$RUNNER_TEMP/typst-licenses/LICENSE-APACHE"
+            https://raw.githubusercontent.com/typst/typst/v0.15.1/LICENSE \
+            -o "$RUNNER_TEMP/typst-licenses/LICENSE"
       - name: Bundle Typst and modules
         shell: /usr/bin/bash {0}
         run: |
