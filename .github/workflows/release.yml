@@ -21,6 +21,8 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     container: rockylinux:9
+    env:
+      PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
     steps:
       - name: Install build dependencies
         run: |
@@ -66,7 +68,6 @@ jobs:
         shell: /usr/bin/bash {0}
         run: |
           curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal
-          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
           "$HOME/.cargo/bin/rustup" toolchain install stable --profile minimal
       - name: Build FigCraft on Rocky 9
         shell: /usr/bin/bash {0}

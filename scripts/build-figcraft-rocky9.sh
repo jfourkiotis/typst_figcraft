@@ -8,6 +8,7 @@ fi
 
 source_dir="$(cd "$1" && pwd)"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export PATH="$HOME/.cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 if [[ ! -f "$source_dir/Cargo.toml" || ! -f "$source_dir/packaging/linux/package.sh" ]]; then
   echo "not a FigCraft source checkout: $source_dir" >&2
   exit 1
