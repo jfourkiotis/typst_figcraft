@@ -32,7 +32,7 @@ if [[ ! -d "$source_dir/craft-fonts" ]]; then
 fi
 export CRAFT_FONTS_DIR="$source_dir/craft-fonts"
 export CRAFT_FONTS_REQUIRED=1
-bash "$source_dir/packaging/linux/package.sh" --formats tar
+/usr/bin/bash "$source_dir/packaging/linux/package.sh" --formats tar
 
 archive=("$dist"/figcraft-*-linux-x86_64.tar.gz)
 if [[ ! -f "${archive[0]}" || "${#archive[@]}" -ne 1 ]]; then

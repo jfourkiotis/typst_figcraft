@@ -36,7 +36,7 @@ jobs:
           path: distribution
       - name: Resolve FigCraft source ref
         id: source
-        shell: bash
+        shell: /usr/bin/bash {0}
         run: |
           if [[ "${{ github.event_name }}" == workflow_dispatch ]]; then
             ref="${{ inputs.source_ref }}"
@@ -57,22 +57,22 @@ jobs:
           path: figcraft-source/craft-fonts
       - name: Read FigCraft version
         id: version
-        shell: bash
+        shell: /usr/bin/bash {0}
         run: |
           version="$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\([^"]*\)"/\1/p' figcraft-source/Cargo.toml | head -1)"
           test -n "$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Install Rust stable
-        shell: bash
+        shell: /usr/bin/bash {0}
         run: |
           curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
           "$HOME/.cargo/bin/rustup" toolchain install stable --profile minimal
       - name: Build FigCraft on Rocky 9
-        shell: bash
-        run: distribution/scripts/build-figcraft-rocky9.sh "$GITHUB_WORKSPACE/figcraft-source"
+        shell: /usr/bin/bash {0}
+        run: /usr/bin/bash distribution/scripts/build-figcraft-rocky9.sh "$GITHUB_WORKSPACE/figcraft-source"
       - name: Download official Typst musl CLI
-        shell: bash
+        shell: /usr/bin/bash {0}
         run: |
           mkdir -p "$RUNNER_TEMP/typst"
           curl --proto '=https' --tlsv1.2 -fsSL \
@@ -80,7 +80,7 @@ jobs:
             -o "$RUNNER_TEMP/typst/typst.tar.xz"
           tar -xJf "$RUNNER_TEMP/typst/typst.tar.xz" -C "$RUNNER_TEMP/typst"
       - name: Fetch Typst licenses
-        shell: bash
+        shell: /usr/bin/bash {0}
         run: |
           mkdir -p "$RUNNER_TEMP/typst-licenses"
           curl --proto '=https' --tlsv1.2 -fsSL \
@@ -90,10 +90,10 @@ jobs:
             https://raw.githubusercontent.com/typst/typst/v0.15.1/LICENSE-APACHE \
             -o "$RUNNER_TEMP/typst-licenses/LICENSE-APACHE"
       - name: Bundle Typst and modules
-        shell: bash
+        shell: /usr/bin/bash {0}
         run: |
           export TYPST_LICENSE_DIR="$RUNNER_TEMP/typst-licenses"
-          distribution/scripts/build-typst-bundle.sh \
+          /usr/bin/bash distribution/scripts/build-typst-bundle.sh \
             "$RUNNER_TEMP/typst/typst-x86_64-unknown-linux-musl/typst" \
             "$GITHUB_WORKSPACE/distribution/dist" \
             "${{ steps.version.outputs.version }}"
