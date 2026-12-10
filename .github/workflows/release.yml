@@ -1,0 +1,109 @@
+name: Rocky 9 release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: Stable tag or commit in storytold/figcraft
+        required: true
+        default: v0.20.0
+      release_tag:
+        description: Tag to create in this distribution repository
+        required: true
+        default: v0.20.0
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    container: rockylinux:9
+    steps:
+      - name: Install build dependencies
+        run: |
+          dnf -y install git curl tar gzip make gcc gcc-c++ clang cmake pkgconf-pkg-config \
+            alsa-lib-devel fontconfig-devel freetype-devel libX11-devel libXcursor-devel \
+            libXi-devel libXrandr-devel libxkbcommon-devel libxkbcommon-x11-devel \
+            wayland-devel mesa-libEGL-devel mesa-libGL-devel libdrm-devel libudev-devel
+          dnf clean all
+      - uses: actions/checkout@v4
+        with:
+          path: distribution
+      - name: Resolve FigCraft source ref
+        id: source
+        shell: bash
+        run: |
+          if [[ "${{ github.event_name }}" == workflow_dispatch ]]; then
+            ref="${{ inputs.source_ref }}"
+          else
+            ref="${GITHUB_REF_NAME#v}"
+            ref="v$ref"
+          fi
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: storytold/figcraft
+          ref: ${{ steps.source.outputs.ref }}
+          path: figcraft-source
+      - uses: actions/checkout@v4
+        with:
+          repository: storytold/craft-fonts
+          ref: 37827adc41fd165f9a9234ac40f94dbad353aa69
+          path: figcraft-source/craft-fonts
+      - name: Read FigCraft version
+        id: version
+        shell: bash
+        run: |
+          version="$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\([^"]*\)"/\1/p' figcraft-source/Cargo.toml | head -1)"
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Install Rust stable
+        shell: bash
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          "$HOME/.cargo/bin/rustup" toolchain install stable --profile minimal
+      - name: Build FigCraft on Rocky 9
+        shell: bash
+        run: distribution/scripts/build-figcraft-rocky9.sh "$GITHUB_WORKSPACE/figcraft-source"
+      - name: Download official Typst musl CLI
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/typst"
+          curl --proto '=https' --tlsv1.2 -fsSL \
+            https://github.com/typst/typst/releases/download/v0.15.1/typst-x86_64-unknown-linux-musl.tar.xz \
+            -o "$RUNNER_TEMP/typst/typst.tar.xz"
+          tar -xJf "$RUNNER_TEMP/typst/typst.tar.xz" -C "$RUNNER_TEMP/typst"
+      - name: Fetch Typst licenses
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/typst-licenses"
+          curl --proto '=https' --tlsv1.2 -fsSL \
+            https://raw.githubusercontent.com/typst/typst/v0.15.1/LICENSE-MIT \
+            -o "$RUNNER_TEMP/typst-licenses/LICENSE-MIT"
+          curl --proto '=https' --tlsv1.2 -fsSL \
+            https://raw.githubusercontent.com/typst/typst/v0.15.1/LICENSE-APACHE \
+            -o "$RUNNER_TEMP/typst-licenses/LICENSE-APACHE"
+      - name: Bundle Typst and modules
+        shell: bash
+        run: |
+          export TYPST_LICENSE_DIR="$RUNNER_TEMP/typst-licenses"
+          distribution/scripts/build-typst-bundle.sh \
+            "$RUNNER_TEMP/typst/typst-x86_64-unknown-linux-musl/typst" \
+            "$GITHUB_WORKSPACE/distribution/dist" \
+            "${{ steps.version.outputs.version }}"
+      - name: Checksums
+        shell: bash
+        working-directory: distribution/dist
+        run: sha256sum *.tar.gz > SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag || github.ref_name }}
+          name: FigCraft Rocky 9 ${{ inputs.release_tag || github.ref_name }}
+          generate_release_notes: true
+          files: |
+            distribution/dist/*.tar.gz
+            distribution/dist/SHA256SUMS.txt
